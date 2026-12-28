@@ -49,3 +49,7 @@ swift test
 ```
 
 The iPhone and iPad app is in `iPad/`: open the Xcode project and choose your own development team.
+
+## License
+
+[MIT](LICENSE)
