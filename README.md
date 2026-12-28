@@ -8,7 +8,7 @@ Tesserae Desk is an independent companion app, not part of the Tesserae project.
 
 ## Download
 
-**[Download the latest release](https://github.com/Frankynov/TesseraeDesk/releases/latest)** (notarized by Apple).
+**[Download the latest release](https://github.com/Frankynov/TesseraeDesk/releases/latest)**.
 
 You need macOS 26 or later, a Mac with an Apple chip, and a Tesserae server.
 
