@@ -1,0 +1,434 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0653393F375B4D8D7FF940BF /* TesseraeDeskPadApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 242A5EA7C876B77661AC4059 /* TesseraeDeskPadApp.swift */; };
+		09B39C74A2C0C089738A2175 /* StagingEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E01F6B2B3BCB201068A13C3 /* StagingEngine.swift */; };
+		1A8B119013FD6F6F5D12FFD3 /* TesseraeClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DB181F0928BB05884978886 /* TesseraeClient.swift */; };
+		1C932F58DBDD4672F27A4804 /* BonjourScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DD590980406F57AA347C772 /* BonjourScanner.swift */; };
+		1E71A040EBA1CB8A826AE3F2 /* PadNewLineupSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42CBC5D0E2818FC28E9D5479 /* PadNewLineupSheet.swift */; };
+		21911E2EFAC4652811847EA7 /* PadLineupsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DABC6770EAA01C1797D9BE7C /* PadLineupsView.swift */; };
+		22D5D4BE1A66E7ACEC698075 /* PadDashboardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B910B680896BB1A439816FE /* PadDashboardsView.swift */; };
+		24094F3B6FB04433D51CB38B /* PadTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82DF038A248B066B813087F8 /* PadTheme.swift */; };
+		2BEA30BDA2DB6AF45A1A9E07 /* SnapshotCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 800E0FA44C9BF515DFE35247 /* SnapshotCache.swift */; };
+		39AC2CE92542C33FAE479DED /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = ADD64CAA481B197D5B583702 /* Assets.xcassets */; };
+		404FCE52EC43FAEB1A528B74 /* PadRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD416E2F9412F717CE06C18C /* PadRootView.swift */; };
+		41FE332EAA454152FCEC60D3 /* PadSignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B72B25B39E4CBF4440DAD659 /* PadSignInView.swift */; };
+		44B8B94535C883E9DFBB521D /* PadConditionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B1700584FE9BB322087E0FC /* PadConditionsView.swift */; };
+		56A64BE80A49F6289F53C72B /* PadAppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26EDE0D76E3EA79FAAB6869E /* PadAppState.swift */; };
+		6EAA60B1230ECA3C4255990A /* PadActivityLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56C5B56DDDE938F089F6E9C5 /* PadActivityLogView.swift */; };
+		79F59D3D7561B0E60365EA47 /* PadDisplayDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BB6A980C1B8DA17CECE0D18 /* PadDisplayDetailView.swift */; };
+		9DD60ADA587A12CF9812B286 /* DemoFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 404E69FCCA988E988319116D /* DemoFixtures.swift */; };
+		A8F1228F9118C8851B0C81E5 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74B466086599CDFF57FD41A2 /* Models.swift */; };
+		A9AFAF2A6736DB63DF06D7C2 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EA49DA4C09CDD12D437ABE7 /* KeychainStore.swift */; };
+		AEB3CF47A08C32D1BF1C60F9 /* PadDeployReviewSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C07407BC125FD13723178D5 /* PadDeployReviewSheet.swift */; };
+		B0C0EAB6AFC447D6679B4CC9 /* PadFleetOverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13E99368799E7D31AF5CDD9E /* PadFleetOverviewView.swift */; };
+		C26CBEF3184D658B6CC3E103 /* PadSettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8687B35BAC39C34CD397E130 /* PadSettingsSheet.swift */; };
+		CA0C95359C0453A448958C29 /* TimelineMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA573B7F1F5A0C57981CD038 /* TimelineMath.swift */; };
+		D2319705E592E53345DF8FD1 /* PadPresetsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4101228BF614EF56577B07F /* PadPresetsView.swift */; };
+		D3FE55C08A1B3A30000903BD /* PadAuthenticatedImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38B97972B202E587E45B8B0E /* PadAuthenticatedImage.swift */; };
+		D44793CD0D2941BDA7991BAB /* PadLineupEditorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC7908F4A2C0614BD7282460 /* PadLineupEditorSheet.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0EA49DA4C09CDD12D437ABE7 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		13E99368799E7D31AF5CDD9E /* PadFleetOverviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadFleetOverviewView.swift; sourceTree = "<group>"; };
+		1B1700584FE9BB322087E0FC /* PadConditionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadConditionsView.swift; sourceTree = "<group>"; };
+		1C07407BC125FD13723178D5 /* PadDeployReviewSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadDeployReviewSheet.swift; sourceTree = "<group>"; };
+		242A5EA7C876B77661AC4059 /* TesseraeDeskPadApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TesseraeDeskPadApp.swift; sourceTree = "<group>"; };
+		26EDE0D76E3EA79FAAB6869E /* PadAppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadAppState.swift; sourceTree = "<group>"; };
+		38B97972B202E587E45B8B0E /* PadAuthenticatedImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadAuthenticatedImage.swift; sourceTree = "<group>"; };
+		404E69FCCA988E988319116D /* DemoFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoFixtures.swift; sourceTree = "<group>"; };
+		42CBC5D0E2818FC28E9D5479 /* PadNewLineupSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadNewLineupSheet.swift; sourceTree = "<group>"; };
+		4B910B680896BB1A439816FE /* PadDashboardsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadDashboardsView.swift; sourceTree = "<group>"; };
+		56C5B56DDDE938F089F6E9C5 /* PadActivityLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadActivityLogView.swift; sourceTree = "<group>"; };
+		5E01F6B2B3BCB201068A13C3 /* StagingEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StagingEngine.swift; sourceTree = "<group>"; };
+		6DD590980406F57AA347C772 /* BonjourScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BonjourScanner.swift; sourceTree = "<group>"; };
+		74B466086599CDFF57FD41A2 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		7BB6A980C1B8DA17CECE0D18 /* PadDisplayDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadDisplayDetailView.swift; sourceTree = "<group>"; };
+		7DB181F0928BB05884978886 /* TesseraeClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TesseraeClient.swift; sourceTree = "<group>"; };
+		800E0FA44C9BF515DFE35247 /* SnapshotCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotCache.swift; sourceTree = "<group>"; };
+		82DF038A248B066B813087F8 /* PadTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadTheme.swift; sourceTree = "<group>"; };
+		8687B35BAC39C34CD397E130 /* PadSettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadSettingsSheet.swift; sourceTree = "<group>"; };
+		A4101228BF614EF56577B07F /* PadPresetsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadPresetsView.swift; sourceTree = "<group>"; };
+		AC7908F4A2C0614BD7282460 /* PadLineupEditorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadLineupEditorSheet.swift; sourceTree = "<group>"; };
+		ADA4C8D10630A6DF37512446 /* TesseraeDeskPad.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = TesseraeDeskPad.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		ADD64CAA481B197D5B583702 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B72B25B39E4CBF4440DAD659 /* PadSignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadSignInView.swift; sourceTree = "<group>"; };
+		CD416E2F9412F717CE06C18C /* PadRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadRootView.swift; sourceTree = "<group>"; };
+		DABC6770EAA01C1797D9BE7C /* PadLineupsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadLineupsView.swift; sourceTree = "<group>"; };
+		FA573B7F1F5A0C57981CD038 /* TimelineMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineMath.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		52173034D1B94ACE2FE34752 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				56C5B56DDDE938F089F6E9C5 /* PadActivityLogView.swift */,
+				1B1700584FE9BB322087E0FC /* PadConditionsView.swift */,
+				4B910B680896BB1A439816FE /* PadDashboardsView.swift */,
+				1C07407BC125FD13723178D5 /* PadDeployReviewSheet.swift */,
+				7BB6A980C1B8DA17CECE0D18 /* PadDisplayDetailView.swift */,
+				13E99368799E7D31AF5CDD9E /* PadFleetOverviewView.swift */,
+				AC7908F4A2C0614BD7282460 /* PadLineupEditorSheet.swift */,
+				DABC6770EAA01C1797D9BE7C /* PadLineupsView.swift */,
+				42CBC5D0E2818FC28E9D5479 /* PadNewLineupSheet.swift */,
+				A4101228BF614EF56577B07F /* PadPresetsView.swift */,
+				CD416E2F9412F717CE06C18C /* PadRootView.swift */,
+				8687B35BAC39C34CD397E130 /* PadSettingsSheet.swift */,
+				B72B25B39E4CBF4440DAD659 /* PadSignInView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		53A19F83939E7DA016B3A6CA = {
+			isa = PBXGroup;
+			children = (
+				ADD64CAA481B197D5B583702 /* Assets.xcassets */,
+				944C2706D48EB43313BA04D4 /* Sources */,
+				5B0CCA36C3AD984CE0E50252 /* TesseraeCore */,
+				E735DCD4E3198714280C644A /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5B0CCA36C3AD984CE0E50252 /* TesseraeCore */ = {
+			isa = PBXGroup;
+			children = (
+				404E69FCCA988E988319116D /* DemoFixtures.swift */,
+				0EA49DA4C09CDD12D437ABE7 /* KeychainStore.swift */,
+				74B466086599CDFF57FD41A2 /* Models.swift */,
+				800E0FA44C9BF515DFE35247 /* SnapshotCache.swift */,
+				5E01F6B2B3BCB201068A13C3 /* StagingEngine.swift */,
+				7DB181F0928BB05884978886 /* TesseraeClient.swift */,
+				FA573B7F1F5A0C57981CD038 /* TimelineMath.swift */,
+			);
+			name = TesseraeCore;
+			path = ../Sources/TesseraeCore;
+			sourceTree = "<group>";
+		};
+		944C2706D48EB43313BA04D4 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				6DD590980406F57AA347C772 /* BonjourScanner.swift */,
+				26EDE0D76E3EA79FAAB6869E /* PadAppState.swift */,
+				38B97972B202E587E45B8B0E /* PadAuthenticatedImage.swift */,
+				82DF038A248B066B813087F8 /* PadTheme.swift */,
+				242A5EA7C876B77661AC4059 /* TesseraeDeskPadApp.swift */,
+				52173034D1B94ACE2FE34752 /* Views */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		E735DCD4E3198714280C644A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				ADA4C8D10630A6DF37512446 /* TesseraeDeskPad.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		CE4AB4FCCD554077972351A8 /* TesseraeDeskPad */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6A316F957D154FD419749932 /* Build configuration list for PBXNativeTarget "TesseraeDeskPad" */;
+			buildPhases = (
+				276DC3FBDEC8A69E20AD9937 /* Sources */,
+				92B89165F945AC6370BDCD8F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TesseraeDeskPad;
+			packageProductDependencies = (
+			);
+			productName = TesseraeDeskPad;
+			productReference = ADA4C8D10630A6DF37512446 /* TesseraeDeskPad.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		8A2ABDDFD030857C3BFE764E /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2730;
+				TargetAttributes = {
+					CE4AB4FCCD554077972351A8 = {
+						DevelopmentTeam = ADA74ZS6AG;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = B9A10456AC8319984FA47E9B /* Build configuration list for PBXProject "TesseraeDeskPad" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 53A19F83939E7DA016B3A6CA;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = E735DCD4E3198714280C644A /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				CE4AB4FCCD554077972351A8 /* TesseraeDeskPad */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		92B89165F945AC6370BDCD8F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				39AC2CE92542C33FAE479DED /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		276DC3FBDEC8A69E20AD9937 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1C932F58DBDD4672F27A4804 /* BonjourScanner.swift in Sources */,
+				9DD60ADA587A12CF9812B286 /* DemoFixtures.swift in Sources */,
+				A9AFAF2A6736DB63DF06D7C2 /* KeychainStore.swift in Sources */,
+				A8F1228F9118C8851B0C81E5 /* Models.swift in Sources */,
+				6EAA60B1230ECA3C4255990A /* PadActivityLogView.swift in Sources */,
+				56A64BE80A49F6289F53C72B /* PadAppState.swift in Sources */,
+				D3FE55C08A1B3A30000903BD /* PadAuthenticatedImage.swift in Sources */,
+				44B8B94535C883E9DFBB521D /* PadConditionsView.swift in Sources */,
+				22D5D4BE1A66E7ACEC698075 /* PadDashboardsView.swift in Sources */,
+				AEB3CF47A08C32D1BF1C60F9 /* PadDeployReviewSheet.swift in Sources */,
+				79F59D3D7561B0E60365EA47 /* PadDisplayDetailView.swift in Sources */,
+				B0C0EAB6AFC447D6679B4CC9 /* PadFleetOverviewView.swift in Sources */,
+				D44793CD0D2941BDA7991BAB /* PadLineupEditorSheet.swift in Sources */,
+				21911E2EFAC4652811847EA7 /* PadLineupsView.swift in Sources */,
+				1E71A040EBA1CB8A826AE3F2 /* PadNewLineupSheet.swift in Sources */,
+				D2319705E592E53345DF8FD1 /* PadPresetsView.swift in Sources */,
+				404FCE52EC43FAEB1A528B74 /* PadRootView.swift in Sources */,
+				C26CBEF3184D658B6CC3E103 /* PadSettingsSheet.swift in Sources */,
+				41FE332EAA454152FCEC60D3 /* PadSignInView.swift in Sources */,
+				24094F3B6FB04433D51CB38B /* PadTheme.swift in Sources */,
+				2BEA30BDA2DB6AF45A1A9E07 /* SnapshotCache.swift in Sources */,
+				09B39C74A2C0C089738A2175 /* StagingEngine.swift in Sources */,
+				1A8B119013FD6F6F5D12FFD3 /* TesseraeClient.swift in Sources */,
+				0653393F375B4D8D7FF940BF /* TesseraeDeskPadApp.swift in Sources */,
+				CA0C95359C0453A448958C29 /* TimelineMath.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		3144FA45B4B8D1DA9DC45BD7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.franky.tesseraedesk;
+				PRODUCT_NAME = TesseraeDeskPad;
+				SDKROOT = iphoneos;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		6DACA407F25BC946D8813B80 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = ADA74ZS6AG;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.6.6;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C22B370526F44B55C3AC61F1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = ADA74ZS6AG;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.6.6;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C6CF15F33D2A62F500E7B2F0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.franky.tesseraedesk;
+				PRODUCT_NAME = TesseraeDeskPad;
+				SDKROOT = iphoneos;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		6A316F957D154FD419749932 /* Build configuration list for PBXNativeTarget "TesseraeDeskPad" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3144FA45B4B8D1DA9DC45BD7 /* Debug */,
+				C6CF15F33D2A62F500E7B2F0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B9A10456AC8319984FA47E9B /* Build configuration list for PBXProject "TesseraeDeskPad" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C22B370526F44B55C3AC61F1 /* Debug */,
+				6DACA407F25BC946D8813B80 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 8A2ABDDFD030857C3BFE764E /* Project object */;
+}

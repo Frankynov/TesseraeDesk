@@ -1,0 +1,67 @@
+name: TesseraeDeskPad
+options:
+  bundleIdPrefix: com.franky
+  deploymentTarget:
+    iOS: "26.0"
+  xcodeVersion: "27.3"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    DEVELOPMENT_TEAM: ADA74ZS6AG
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "1.6.6"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  TesseraeDeskPad:
+    type: application
+    platform: iOS
+    deploymentTarget: "26.0"
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: "Tesserae Desk"
+        CFBundleName: "Tesserae Desk"
+        LSRequiresIPhoneOS: true
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSBonjourServices:
+          - _http._tcp
+        NSLocalNetworkUsageDescription: "Tesserae Desk scans your local network to help you discover your Tesserae server."
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UIApplicationSupportsIndirectInputEvents: true
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIRequiresFullScreen: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    sources:
+      - path: Sources
+      - path: ../Sources/TesseraeCore
+      - path: Assets.xcassets
+    settings:
+      base:
+        PRODUCT_NAME: TesseraeDeskPad
+        PRODUCT_BUNDLE_IDENTIFIER: com.franky.tesseraedesk
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SWIFT_STRICT_CONCURRENCY: complete
+schemes:
+  TesseraeDeskPad:
+    build:
+      targets:
+        TesseraeDeskPad: all
+    run:
+      config: Debug
+    archive:
+      config: Release
