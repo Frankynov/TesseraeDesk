@@ -61,32 +61,6 @@ public struct TimelineBarView: View {
                             .offset(x: width * CGFloat(hour) / 24.0)
                     }
 
-                    // Quiet hours / pause windows
-                    ForEach(pauses) { pause in
-                        let startFrac = max(0, min(1, pause.startMin / 1440.0))
-                        let endFrac = max(startFrac, min(1, pause.endMin / 1440.0))
-                        let segW = max(3, width * CGFloat(endFrac - startFrac))
-                        RoundedRectangle(cornerRadius: 5, style: .continuous)
-                            .fill(StudioPalette.inkPaused.opacity(0.14))
-                            .overlay(
-                                Canvas { ctx, size in
-                                    let step: CGFloat = 7
-                                    var x: CGFloat = -size.height
-                                    while x < size.width + size.height {
-                                        var p = Path()
-                                        p.move(to: CGPoint(x: x, y: size.height))
-                                        p.addLine(to: CGPoint(x: x + size.height, y: 0))
-                                        ctx.stroke(p, with: .color(Color.primary.opacity(0.08)), lineWidth: 1)
-                                        x += step
-                                    }
-                                }
-                                .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
-                            )
-                            .frame(width: segW, height: height - 4)
-                            .offset(x: width * CGFloat(startFrac))
-                            .help("Quiet hours: \(pause.label)")
-                    }
-
                     // Lineup schedule segments
                     ForEach(segments) { seg in
                         let startFrac = max(0, min(1, seg.startMin / 1440.0))
@@ -124,6 +98,44 @@ public struct TimelineBarView: View {
                             }
                         }
                         .help(seg.title.isEmpty ? "\(seg.lineupName) (\(TimelineMath.formatHHMM(Int(seg.startMin)))–\(TimelineMath.formatHHMM(Int(seg.endMin), asEnd: true)))" : seg.title)
+                    }
+
+                    // Quiet hours / pause mask drawn ON TOP of schedule segments so held hours clearly read as asleep
+                    ForEach(pauses) { pause in
+                        let startFrac = max(0, min(1, pause.startMin / 1440.0))
+                        let endFrac = max(startFrac, min(1, pause.endMin / 1440.0))
+                        let segW = max(3, width * CGFloat(endFrac - startFrac))
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            .fill(StudioPalette.elevatedSurface.opacity(0.92))
+                            .overlay(
+                                Canvas { ctx, size in
+                                    let step: CGFloat = 7
+                                    var x: CGFloat = -size.height
+                                    while x < size.width + size.height {
+                                        var p = Path()
+                                        p.move(to: CGPoint(x: x, y: size.height))
+                                        p.addLine(to: CGPoint(x: x + size.height, y: 0))
+                                        ctx.stroke(p, with: .color(Color.primary.opacity(0.10)), lineWidth: 1)
+                                        x += step
+                                    }
+                                }
+                                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                    .strokeBorder(Color.primary.opacity(0.16), lineWidth: 0.7)
+                            )
+                            .overlay {
+                                if segW > 42 && height >= 22 {
+                                    Text("Sleep")
+                                        .font(.system(size: 10, weight: .medium))
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            .frame(width: segW, height: height - 4)
+                            .offset(x: width * CGFloat(startFrac))
+                            .allowsHitTesting(false)
+                            .help("Quiet hours: \(pause.label) (pushes held)")
                     }
 
                     // Live playhead indicator

@@ -593,23 +593,6 @@ public struct PadFleetOverviewView: View {
                         let gx = w * CGFloat(hour) / 24.0
                         ctx.fill(Path(CGRect(x: gx, y: 2, width: 1, height: h - 4)), with: .color(Color.primary.opacity(hour == 12 ? 0.11 : 0.05)))
                     }
-                    for pause in pauseSegments {
-                        let sx = w * CGFloat(pause.startMin) / 1440.0
-                        let sw = max(4, w * CGFloat(pause.endMin - pause.startMin) / 1440.0)
-                        let rect = CGRect(x: sx, y: 2, width: sw, height: h - 4)
-                        ctx.fill(Path(roundedRect: rect, cornerRadius: 5), with: .color(StudioPalette.inkPaused.opacity(0.14)))
-                        ctx.drawLayer { layer in
-                            layer.clip(to: Path(roundedRect: rect, cornerRadius: 5))
-                            var x = sx - h
-                            while x < sx + sw + h {
-                                var p = Path()
-                                p.move(to: CGPoint(x: x, y: h))
-                                p.addLine(to: CGPoint(x: x + h, y: 0))
-                                layer.stroke(p, with: .color(Color.primary.opacity(0.11)), lineWidth: 1)
-                                x += 6
-                            }
-                        }
-                    }
                     for slice in slices {
                         let sx = w * CGFloat(slice.startMin) / 1440.0
                         let sw = max(slice.kind == "daily" ? 7 : 2.5, w * CGFloat(slice.endMin - slice.startMin) / 1440.0)
@@ -628,20 +611,62 @@ public struct PadFleetOverviewView: View {
                         ctx.fill(Path(rect), with: .color((prem.isConflict ? StudioPalette.inkError : StudioPalette.paperBackground).opacity(prem.isConflict ? 0.14 : 0.26)))
                         ctx.stroke(Path(rect), with: .color(tint.opacity(prem.isConflict ? 0.65 : 0.28)), style: StrokeStyle(lineWidth: 0.9, dash: [3, 2.5]))
                     }
+                    // Quiet-hours mask drawn ON TOP of slices so held windows visibly sleep
+                    for pause in pauseSegments {
+                        let sx = w * CGFloat(pause.startMin) / 1440.0
+                        let sw = max(4, w * CGFloat(pause.endMin - pause.startMin) / 1440.0)
+                        let rect = CGRect(x: sx, y: 2, width: sw, height: h - 4)
+                        let shape = Path(roundedRect: rect, cornerRadius: 5)
+                        ctx.fill(shape, with: .color(StudioPalette.elevatedSurface.opacity(0.92)))
+                        ctx.fill(shape, with: .color(StudioPalette.inkPaused.opacity(0.10)))
+                        ctx.drawLayer { layer in
+                            layer.clip(to: shape)
+                            var x = sx - h
+                            while x < sx + sw + h {
+                                var p = Path()
+                                p.move(to: CGPoint(x: x, y: h))
+                                p.addLine(to: CGPoint(x: x + h, y: 0))
+                                layer.stroke(p, with: .color(Color.primary.opacity(0.10)), lineWidth: 1)
+                                x += 6
+                            }
+                        }
+                        ctx.stroke(shape, with: .color(Color.primary.opacity(0.16)), lineWidth: 0.7)
+                    }
                 }
                 .contentShape(Rectangle())
                 .onTapGesture { pt in
                     let minute = Int(max(0, min(1439, (pt.x / max(1, width)) * 1440.0)))
+                    let quietHit = pauseSegments.first { Double(minute) >= $0.startMin && Double(minute) < $0.endMin }
                     if let hit = slices.first(where: { minute >= $0.startMin && minute < $0.endMin }) {
                         let dashName = appState.dashboardMap[hit.pageId]?.name ?? hit.pageId
                         let prem = preemptions.first { minute >= $0.startMin && minute < $0.endMin }
-                        let suffix = prem.map { $0.isConflict ? " · ⚠ Clash P\($0.winnerPriority)" : " · Yields to P\($0.winnerPriority)" } ?? ""
+                        let suffix = quietHit.map { " · Held (\($0.label.isEmpty ? "quiet hours" : $0.label))" }
+                            ?? prem.map { $0.isConflict ? " · ⚠ Clash P\($0.winnerPriority)" : " · Yields to P\($0.winnerPriority)" }
+                            ?? ""
                         selectedSlice = SelectedSliceBanner(
                             lineupId: hit.lineupId,
                             text: "\(display.name) · \(TimelineMath.formatHHMM(hit.startMin))–\(TimelineMath.formatHHMM(hit.endMin, asEnd: true)) · \(dashName)\(suffix)"
                         )
+                    } else if let quietHit {
+                        selectedSlice = SelectedSliceBanner(
+                            lineupId: primaryLineup?.id ?? "",
+                            text: "\(display.name) · \(TimelineMath.formatHHMM(Int(quietHit.startMin)))–\(TimelineMath.formatHHMM(Int(quietHit.endMin), asEnd: true)) · Quiet hours (pushes held)"
+                        )
                     } else if let primaryLineup {
                         appState.editingLineup = primaryLineup
+                    }
+                }
+
+                ForEach(pauseSegments) { pause in
+                    let sx = width * CGFloat(pause.startMin) / 1440.0
+                    let sw = max(4, width * CGFloat(pause.endMin - pause.startMin) / 1440.0)
+                    if sw > 42 {
+                        Text("Sleep")
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(.secondary)
+                            .frame(width: sw, height: height - 4)
+                            .offset(x: sx)
+                            .allowsHitTesting(false)
                     }
                 }
 
@@ -653,6 +678,13 @@ public struct PadFleetOverviewView: View {
                     .padding(.horizontal, 10)
                     .allowsHitTesting(false)
                 } else if !hideCenterPill, let primaryLineup {
+                    let pillLeadingOffset: CGFloat = {
+                        if let earlySleep = pauseSegments.first(where: { $0.startMin < 360 && $0.endMin > 60 }) {
+                            let sleepEndX = width * CGFloat(earlySleep.endMin) / 1440.0
+                            return min(max(6, sleepEndX + 8), max(6, width - 170))
+                        }
+                        return 6
+                    }()
                     HStack(spacing: 4) {
                         if showPriorityBadge {
                             Text("P\(primaryLineup.priority)")
@@ -670,7 +702,7 @@ public struct PadFleetOverviewView: View {
                     .padding(.vertical, 2)
                     .background(RoundedRectangle(cornerRadius: 5).fill(StudioPalette.cardSurface.opacity(0.92)))
                     .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(StudioPalette.hairline, lineWidth: 0.6))
-                    .padding(.leading, 6)
+                    .padding(.leading, pillLeadingOffset)
                     .allowsHitTesting(false)
                 } else if hideCenterPill && showPriorityBadge, let primaryLineup {
                     Text("P\(primaryLineup.priority)")

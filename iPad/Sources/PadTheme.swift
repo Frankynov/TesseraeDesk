@@ -313,23 +313,6 @@ public struct PadTimelineBarView: View {
                             let alpha: Double = hour == 12 ? 0.12 : 0.055
                             ctx.fill(Path(CGRect(x: gx, y: 2, width: 1, height: h - 4)), with: .color(Color.primary.opacity(alpha)))
                         }
-                        for pause in pauses {
-                            let sx = w * CGFloat(max(0, min(1, pause.startMin / 1440.0)))
-                            let sw = max(3, w * CGFloat(max(0, min(1, pause.endMin / 1440.0)) - max(0, min(1, pause.startMin / 1440.0))))
-                            let rect = CGRect(x: sx, y: 2, width: sw, height: h - 4)
-                            ctx.fill(Path(roundedRect: rect, cornerRadius: 5), with: .color(StudioPalette.inkPaused.opacity(0.14)))
-                            ctx.drawLayer { layer in
-                                layer.clip(to: Path(roundedRect: rect, cornerRadius: 5))
-                                var x = sx - h
-                                while x < sx + sw + h {
-                                    var p = Path()
-                                    p.move(to: CGPoint(x: x, y: h))
-                                    p.addLine(to: CGPoint(x: x + h, y: 0))
-                                    layer.stroke(p, with: .color(Color.primary.opacity(0.08)), lineWidth: 1)
-                                    x += 7
-                                }
-                            }
-                        }
                     }
 
                     ForEach(segments) { seg in
@@ -342,25 +325,56 @@ public struct PadTimelineBarView: View {
                             onTapSegment?(seg.lineupId)
                         } label: {
                             ZStack(alignment: .leading) {
-                                RoundedRectangle(cornerRadius: 5, style: .continuous)
-                                    .fill(color.opacity(seg.live ? 0.90 : 0.68))
+                                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                    .fill(color.opacity(seg.live ? 0.88 : 0.65))
                                 if segW > 56 {
-                                    HStack(spacing: 4) {
-                                        if seg.live {
-                                            Circle().fill(.white).frame(width: 5, height: 5)
-                                        }
-                                        Text(seg.label.isEmpty ? seg.lineupName : seg.label)
-                                            .font(.system(size: 10.5, weight: .semibold, design: .rounded))
-                                            .foregroundStyle(.white)
-                                            .lineLimit(1)
-                                    }
-                                    .padding(.horizontal, 7)
+                                    Text(seg.label.isEmpty ? seg.lineupName : seg.label)
+                                        .font(.system(size: 10.5, weight: .medium))
+                                        .foregroundStyle(.white)
+                                        .lineLimit(1)
+                                        .padding(.horizontal, 6)
                                 }
                             }
                             .frame(width: segW, height: height - 6)
                         }
                         .buttonStyle(.plain)
                         .offset(x: width * CGFloat(startFrac))
+                    }
+
+                    // Quiet hours mask drawn ON TOP of segments so held hours clearly read as asleep
+                    ForEach(pauses) { pause in
+                        let startFrac = max(0, min(1, pause.startMin / 1440.0))
+                        let endFrac = max(startFrac, min(1, pause.endMin / 1440.0))
+                        let segW = max(3, width * CGFloat(endFrac - startFrac))
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            .fill(StudioPalette.elevatedSurface.opacity(0.92))
+                            .overlay(
+                                Canvas { ctx, size in
+                                    var x: CGFloat = -size.height
+                                    while x < size.width + size.height {
+                                        var p = Path()
+                                        p.move(to: CGPoint(x: x, y: size.height))
+                                        p.addLine(to: CGPoint(x: x + size.height, y: 0))
+                                        ctx.stroke(p, with: .color(Color.primary.opacity(0.10)), lineWidth: 1)
+                                        x += 7
+                                    }
+                                }
+                                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                    .strokeBorder(Color.primary.opacity(0.16), lineWidth: 0.7)
+                            )
+                            .overlay {
+                                if segW > 42 && height >= 22 {
+                                    Text("Sleep")
+                                        .font(.system(size: 10, weight: .medium))
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            .frame(width: segW, height: height - 4)
+                            .offset(x: width * CGFloat(startFrac))
+                            .allowsHitTesting(false)
                     }
 
                     if let nowMinute {

@@ -575,26 +575,6 @@ public struct FleetOverviewView: View {
                         ctx.fill(Path(CGRect(x: gx, y: 2, width: 1, height: h - 4)), with: .color(Color.primary.opacity(alpha)))
                     }
 
-                    // Quiet hours hatched zones
-                    for pause in pauseSegments {
-                        let sx = w * CGFloat(pause.startMin) / 1440.0
-                        let sw = max(4, w * CGFloat(pause.endMin - pause.startMin) / 1440.0)
-                        let rect = CGRect(x: sx, y: 2, width: sw, height: h - 4)
-                        ctx.fill(Path(roundedRect: rect, cornerRadius: 4), with: .color(StudioPalette.inkPaused.opacity(0.14)))
-                        ctx.drawLayer { layer in
-                            layer.clip(to: Path(roundedRect: rect, cornerRadius: 4))
-                            var x = sx - h
-                            let endX = sx + sw + h
-                            while x < endX {
-                                var p = Path()
-                                p.move(to: CGPoint(x: x, y: h))
-                                p.addLine(to: CGPoint(x: x + h, y: 0))
-                                layer.stroke(p, with: .color(Color.primary.opacity(0.11)), lineWidth: 1)
-                                x += 6
-                            }
-                        }
-                    }
-
                     // Step-colored cadence slices (offset hue gently per stacked lane for instant visual separation)
                     for slice in slices {
                         let sx = w * CGFloat(slice.startMin) / 1440.0
@@ -629,16 +609,43 @@ public struct FleetOverviewView: View {
                         }
                         ctx.stroke(Path(rect), with: .color(tint.opacity(prem.isConflict ? 0.65 : 0.28)), style: StrokeStyle(lineWidth: 0.9, dash: [3, 2.5]))
                     }
+
+                    // Quiet-hours mask drawn ON TOP of slices so held windows visibly sleep (no active color blocks inside 02:00–06:00)
+                    for pause in pauseSegments {
+                        let sx = w * CGFloat(pause.startMin) / 1440.0
+                        let sw = max(4, w * CGFloat(pause.endMin - pause.startMin) / 1440.0)
+                        let rect = CGRect(x: sx, y: 2, width: sw, height: h - 4)
+                        let shape = Path(roundedRect: rect, cornerRadius: 4)
+                        ctx.fill(shape, with: .color(StudioPalette.elevatedSurface.opacity(0.92)))
+                        ctx.fill(shape, with: .color(StudioPalette.inkPaused.opacity(0.10)))
+                        ctx.drawLayer { layer in
+                            layer.clip(to: shape)
+                            var x = sx - h
+                            let endX = sx + sw + h
+                            while x < endX {
+                                var p = Path()
+                                p.move(to: CGPoint(x: x, y: h))
+                                p.addLine(to: CGPoint(x: x + h, y: 0))
+                                layer.stroke(p, with: .color(Color.primary.opacity(0.10)), lineWidth: 1)
+                                x += 6
+                            }
+                        }
+                        ctx.stroke(shape, with: .color(Color.primary.opacity(0.16)), lineWidth: 0.7)
+                    }
                 }
                 .contentShape(Rectangle())
                 .onContinuousHover { phase in
                     switch phase {
                     case .active(let pt):
                         let minute = Int(max(0, min(1439, (pt.x / max(1, width)) * 1440.0)))
+                        let quietHit = pauseSegments.first { Double(minute) >= $0.startMin && Double(minute) < $0.endMin }
                         if let hit = slices.first(where: { minute >= $0.startMin && minute < $0.endMin }) {
                             let dashName = appState.dashboardMap[hit.pageId]?.name ?? hit.pageId
                             let prem = preemptions.first { minute >= $0.startMin && minute < $0.endMin }
                             let suffix: String = {
+                                if let quietHit {
+                                    return " · Held (\(quietHit.label.isEmpty ? "quiet hours" : quietHit.label))"
+                                }
                                 if let prem {
                                     return prem.isConflict
                                         ? " · ⚠ Clash with \(prem.winnerName) (P\(prem.winnerPriority))"
@@ -647,6 +654,9 @@ public struct FleetOverviewView: View {
                                 return showPriorityBadge && primaryLineup != nil ? " · P\(primaryLineup!.priority)" : ""
                             }()
                             let tip = "\(display.name) · \(TimelineMath.formatHHMM(hit.startMin))–\(TimelineMath.formatHHMM(hit.endMin, asEnd: true)) · \(dashName)\(hit.dwellMinutes > 0 ? " (\(hit.dwellMinutes)m)" : "")\(suffix)"
+                            if hoveredSliceTooltip != tip { hoveredSliceTooltip = tip }
+                        } else if let quietHit {
+                            let tip = "\(display.name) · \(TimelineMath.formatHHMM(Int(quietHit.startMin)))–\(TimelineMath.formatHHMM(Int(quietHit.endMin), asEnd: true)) · Quiet hours (pushes held)"
                             if hoveredSliceTooltip != tip { hoveredSliceTooltip = tip }
                         } else if hoveredSliceTooltip != nil {
                             hoveredSliceTooltip = nil
@@ -682,23 +692,21 @@ public struct FleetOverviewView: View {
                     }
                 }
 
-                // Quiet "Sleep" label when paused with quiet hours
-                if slices.isEmpty {
-                    ForEach(pauseSegments) { pause in
-                        let sx = width * CGFloat(pause.startMin) / 1440.0
-                        let sw = max(4, width * CGFloat(pause.endMin - pause.startMin) / 1440.0)
-                        if sw > 42 {
-                            Text("Sleep")
-                                .font(.system(size: 10, weight: .medium))
-                                .foregroundStyle(.secondary)
-                                .frame(width: sw, height: height - 4)
-                                .offset(x: sx)
-                                .allowsHitTesting(false)
-                        }
+                // Quiet "Sleep" label over every wide quiet-hours mask (active OR paused)
+                ForEach(pauseSegments) { pause in
+                    let sx = width * CGFloat(pause.startMin) / 1440.0
+                    let sw = max(4, width * CGFloat(pause.endMin - pause.startMin) / 1440.0)
+                    if sw > 42 {
+                        Text("Sleep")
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(.secondary)
+                            .frame(width: sw, height: height - 4)
+                            .offset(x: sx)
+                            .allowsHitTesting(false)
                     }
                 }
 
-                // Calm floating summary pill (with P<n> badge when stacked lanes are active!)
+                // Calm floating summary pill — shifts right past any morning quiet window so "Sleep" stays readable!
                 if appState.isLoadingLineups && slices.isEmpty {
                     HStack(spacing: 6) {
                         ProgressView().controlSize(.mini)
@@ -710,6 +718,13 @@ public struct FleetOverviewView: View {
                     .allowsHitTesting(false)
                 } else if let primaryLineup {
                     let badgeText = lineupPillLabel(for: primaryLineup)
+                    let pillLeadingOffset: CGFloat = {
+                        if let earlySleep = pauseSegments.first(where: { $0.startMin < 360 && $0.endMin > 60 }) {
+                            let sleepEndX = width * CGFloat(earlySleep.endMin) / 1440.0
+                            return min(max(6, sleepEndX + 8), max(6, width - 180))
+                        }
+                        return 6
+                    }()
                     HStack(spacing: 4) {
                         if showPriorityBadge {
                             Text("P\(primaryLineup.priority)")
@@ -737,7 +752,7 @@ public struct FleetOverviewView: View {
                         RoundedRectangle(cornerRadius: 4, style: .continuous)
                             .strokeBorder(StudioPalette.hairline, lineWidth: 0.6)
                     )
-                    .padding(.leading, 6)
+                    .padding(.leading, pillLeadingOffset)
                     .allowsHitTesting(false)
                 } else {
                     HStack {

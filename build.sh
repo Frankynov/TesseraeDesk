@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-APP_VERSION="1.6.6"
+APP_VERSION="1.6.7"
 APP_NAME="Tesserae Desk"
 APP="build/new/${APP_NAME}.app"
 FINAL="build/${APP_NAME}.app"

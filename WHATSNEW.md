@@ -1,5 +1,8 @@
 # What's new
 
+## 2026-12-29 01:08 · 1.6.7
+- Fixed **Fleet Schedule** and panel timelines across **Mac**, **iPad**, and **iPhone** so **quiet hours (`Sleep`)** now mask over scheduled color blocks instead of rendering behind them — making it immediately clear that pushes are held during quiet hours (e.g. `02:00–06:00`), with hover/tap notes showing *Held* and lineup pills shifted clear of morning sleep windows.
+
 ## 2026-12-28 14:24 · 1.6.6
 - Improved **Fleet Schedule** across **Mac**, **iPad**, and **iPhone**:
   - **Solid, native fold/unfold drawer:** expanded lineup rows now open with a clipped disclosure animation, rotating chevron, and opaque surface — and the red `Now` line stops cleanly at the bar row instead of slicing through expanded text (also raised the `Now` time pill above the hour axis so it never overlaps `16`).
