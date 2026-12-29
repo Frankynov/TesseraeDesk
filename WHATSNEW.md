@@ -1,5 +1,12 @@
 # What's new
 
+## 2026-12-29 11:41 · 1.6.9
+- The red **Now** time line and `HH:MM` pill on **Fleet Schedule** and **Panel Detail** timelines now tick live every minute from the system clock (respecting the server's timezone), so the bar is always at the exact current time even while refreshing or offline.
+
+## 2026-12-29 11:39 · 1.6.8
+- Fixed a startup race where opening the app from cache could send `view.json` before login finished, leaving the window stuck showing the previous session's time (e.g. `01:12`) and stale heartbeats while falsely displaying *Connected*.
+- The app now waits for the live session cookie before running section refreshes, refreshes automatically when brought back to the foreground after sleeping/backgrounding, and surfaces sync errors instead of keeping a stale *Connected* status.
+
 ## 2026-12-29 01:08 · 1.6.7
 - Fixed **Fleet Schedule** and panel timelines across **Mac**, **iPad**, and **iPhone** so **quiet hours (`Sleep`)** now mask over scheduled color blocks instead of rendering behind them — making it immediately clear that pushes are held during quiet hours (e.g. `02:00–06:00`), with hover/tap notes showing *Held* and lineup pills shifted clear of morning sleep windows.
 

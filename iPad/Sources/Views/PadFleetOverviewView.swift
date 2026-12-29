@@ -122,9 +122,17 @@ public struct PadFleetOverviewView: View {
     // MARK: - Adaptive Fleet Schedule (Wide Landscape Table vs Stacked Portrait Cards)
 
     private func fleetScheduleCard(wideLayout: Bool) -> some View {
-        let weekday = appState.selectedWeekdayIndex
+        TimelineView(.everyMinute) { clock in
+            fleetScheduleCardContent(wideLayout: wideLayout, nowDate: clock.date)
+        }
+    }
+
+    private func fleetScheduleCardContent(wideLayout: Bool, nowDate: Date) -> some View {
+        let tzId = appState.viewPayload?.now.tz
+        let todayIndex = TimelineMath.currentWeekdayIndex(date: nowDate, timeZoneIdentifier: tzId)
+        let weekday = ((todayIndex + appState.selectedDayOffset) % 7 + 7) % 7
         let isToday = appState.selectedDayOffset == 0
-        let nowMin = isToday ? (appState.viewPayload?.now.minute ?? TimelineMath.currentMinuteOfDay()) : nil
+        let nowMin = isToday ? TimelineMath.currentMinuteOfDay(date: nowDate, timeZoneIdentifier: tzId) : nil
         let displayColW: CGFloat = 152
         let nextColW: CGFloat = 166
         let colGap: CGFloat = 12
@@ -258,7 +266,7 @@ public struct PadFleetOverviewView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
                 ForEach(0..<7, id: \.self) { offset in
-                    let wd = ((appState.viewPayload?.now.day ?? TimelineMath.currentWeekdayIndex()) + offset) % 7
+                    let wd = (TimelineMath.currentWeekdayIndex(timeZoneIdentifier: appState.viewPayload?.now.tz) + offset) % 7
                     let label = offset == 0 ? "Today" : (offset == 1 ? "Tmrw" : TimelineMath.weekdayAbbr[wd])
                     Button {
                         Task { await appState.selectDayOffset(offset) }

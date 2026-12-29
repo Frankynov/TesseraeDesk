@@ -50,6 +50,7 @@ public final class AppState {
     public var mcpTokenInput: String = ""
     public var isBootstrapping: Bool = false
     public var isAuthenticated: Bool = false
+    public var hasLiveSession: Bool = false
     public var isDemoMode: Bool = false
     public var hasCachedSnapshot: Bool = false
     public var sessionRevision: Int = 0
@@ -186,7 +187,7 @@ public final class AppState {
     }
 
     public var selectedWeekdayIndex: Int {
-        let base = viewPayload?.now.day ?? TimelineMath.currentWeekdayIndex()
+        let base = TimelineMath.currentWeekdayIndex(timeZoneIdentifier: viewPayload?.now.tz)
         return ((base + selectedDayOffset) % 7 + 7) % 7
     }
 
@@ -317,10 +318,11 @@ public final class AppState {
                 showToast("Warning: Keychain did not save credentials (status \(pwStatus != errSecSuccess ? pwStatus : tokenStatus)).", isError: true)
             }
             isAuthenticated = true
+            hasLiveSession = true
             isDemoMode = false
             serverReachable = true
             sessionRevision += 1
-            connectionStatusText = "Connected"
+            connectionStatusText = "Syncing…"
             Task { [weak self] in
                 guard let self else { return }
                 let ver = await self.client.fetchServerVersion()
@@ -343,6 +345,7 @@ public final class AppState {
             }
         } catch {
             // Keep cached offline view on pure transient network failure; drop to Sign In only on auth failure
+            hasLiveSession = false
             if case TesseraeError.loginFailed = error {
                 isAuthenticated = false
                 hasCachedSnapshot = false
@@ -384,6 +387,7 @@ public final class AppState {
         imageCache.removeAll()
         try? FileManager.default.removeItem(at: Self.thumbCacheDir)
         isAuthenticated = false
+        hasLiveSession = false
         isDemoMode = false
         hasCachedSnapshot = false
         passwordInput = ""
@@ -434,15 +438,37 @@ public final class AppState {
             lastSyncedAt = Date()
             return
         }
-        guard isAuthenticated else { return }
+        guard hasLiveSession else {
+            if !passwordInput.isEmpty && !isBusy {
+                await signInAndLoad(silent: true)
+            }
+            return
+        }
         await refreshViewOnly()
         async let lineupsTask: Void = refreshLineupsAndDashboards(keepLocalChanges: keepLocalChanges)
         async let secondaryTask: Void = refreshSecondaryTelemetry()
         _ = await (lineupsTask, secondaryTask)
     }
 
+    public func handleAppDidBecomeActive() async {
+        guard !isDemoMode, isAuthenticated else { return }
+        if !hasLiveSession {
+            if !isBusy && !passwordInput.isEmpty {
+                await bootstrap()
+            }
+            return
+        }
+        let now = Date()
+        if lastSyncedAt.map({ now.timeIntervalSince($0) > 30 }) ?? true {
+            await refreshViewOnly()
+        }
+        if staging.baseline.isEmpty || dashboards.isEmpty || (lastLineupsSyncAt.map({ now.timeIntervalSince($0) > 120 }) ?? true) {
+            await refreshLineupsAndDashboards(keepLocalChanges: true)
+        }
+    }
+
     public func refreshSection(_ section: SidebarDestination, force: Bool = false) async {
-        if isDemoMode || !isAuthenticated { return }
+        if isDemoMode || !hasLiveSession { return }
         // Run outside the view's cancellable .task(id: selection) so browsing tabs rapidly
         // never aborts an in-flight refresh or leaves Lineups/Dashboards half-loaded.
         Task { @MainActor [weak self] in
@@ -485,7 +511,7 @@ public final class AppState {
     }
 
     public func refreshViewOnly() async {
-        if isDemoMode || !isAuthenticated || isRefreshingView { return }
+        if isDemoMode || !hasLiveSession || isRefreshingView { return }
         isRefreshingView = true
         defer { isRefreshingView = false }
         do {
@@ -501,18 +527,18 @@ public final class AppState {
         } catch let urlErr as URLError where urlErr.code == .cancelled {
             return
         } catch TesseraeError.authRequired {
+            hasLiveSession = false
             isAuthenticated = false
             connectionStatusText = "Session expired"
             stopBackgroundLoops()
         } catch {
-            if !hasCachedSnapshot {
-                lastError = error.localizedDescription
-            }
+            lastError = error.localizedDescription
+            connectionStatusText = hasCachedSnapshot ? "Sync error (cached)" : "Sync error"
         }
     }
 
     public func refreshLineupsAndDashboards(keepLocalChanges: Bool = true) async {
-        if isDemoMode || !isAuthenticated || isRefreshingLineups { return }
+        if isDemoMode || !hasLiveSession || isRefreshingLineups { return }
         isRefreshingLineups = true
         let initialLoad = staging.baseline.isEmpty
         if initialLoad { isLoadingLineups = true }
@@ -550,6 +576,7 @@ public final class AppState {
         } catch let urlErr as URLError where urlErr.code == .cancelled {
             return
         } catch TesseraeError.authRequired {
+            hasLiveSession = false
             isAuthenticated = false
             connectionStatusText = "Session expired"
             stopBackgroundLoops()
@@ -559,7 +586,7 @@ public final class AppState {
     }
 
     private func refreshSecondaryTelemetry() async {
-        if isDemoMode || !isAuthenticated { return }
+        if isDemoMode || !hasLiveSession { return }
         async let entitiesTask: Void = refreshHAEntities()
         async let eventsTask: Void = refreshEvents()
         async let fwTask: Void = refreshFirmwareStatuses()

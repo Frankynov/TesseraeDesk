@@ -559,13 +559,25 @@ public enum TimelineMath {
         return String(collapsed.prefix(48))
     }
 
-    public static func currentWeekdayIndex(date: Date = Date(), calendar: Calendar = .current) -> Int {
+    public static func calendar(timeZoneIdentifier: String?) -> Calendar {
+        var cal = Calendar.current
+        if let tzId = timeZoneIdentifier?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !tzId.isEmpty,
+           let tz = TimeZone(identifier: tzId) {
+            cal.timeZone = tz
+        }
+        return cal
+    }
+
+    public static func currentWeekdayIndex(date: Date = Date(), timeZoneIdentifier: String? = nil, calendar: Calendar? = nil) -> Int {
+        let cal = calendar ?? Self.calendar(timeZoneIdentifier: timeZoneIdentifier)
         // Calendar weekday: 1=Sun, 2=Mon, ..., 7=Sat -> 0=Mon..6=Sun
-        let wd = calendar.component(.weekday, from: date)
+        let wd = cal.component(.weekday, from: date)
         return (wd + 5) % 7
     }
 
-    public static func currentMinuteOfDay(date: Date = Date(), calendar: Calendar = .current) -> Int {
-        calendar.component(.hour, from: date) * 60 + calendar.component(.minute, from: date)
+    public static func currentMinuteOfDay(date: Date = Date(), timeZoneIdentifier: String? = nil, calendar: Calendar? = nil) -> Int {
+        let cal = calendar ?? Self.calendar(timeZoneIdentifier: timeZoneIdentifier)
+        return cal.component(.hour, from: date) * 60 + cal.component(.minute, from: date)
     }
 }

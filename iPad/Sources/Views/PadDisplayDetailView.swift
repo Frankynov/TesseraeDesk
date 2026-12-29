@@ -307,12 +307,21 @@ public struct PadDisplayDetailView: View {
     }
 
     private var timelineSection: some View {
-        let weekday = appState.selectedWeekdayIndex
-        let isToday = appState.selectedDayOffset == 0
-        let nowMin = isToday ? (appState.viewPayload?.now.minute ?? TimelineMath.currentMinuteOfDay()) : nil
-        let projected = myLineups.enumerated().flatMap { idx, l in
-            TimelineMath.projectedSegments(for: l, day: weekday, colorIndex: idx, nowMinute: nowMin, isToday: isToday)
+        TimelineView(.everyMinute) { clock in
+            let tzId = appState.viewPayload?.now.tz
+            let todayIndex = TimelineMath.currentWeekdayIndex(date: clock.date, timeZoneIdentifier: tzId)
+            let weekday = ((todayIndex + appState.selectedDayOffset) % 7 + 7) % 7
+            let isToday = appState.selectedDayOffset == 0
+            let nowMin = isToday ? TimelineMath.currentMinuteOfDay(date: clock.date, timeZoneIdentifier: tzId) : nil
+            let projected = myLineups.enumerated().flatMap { idx, l in
+                TimelineMath.projectedSegments(for: l, day: weekday, colorIndex: idx, nowMinute: nowMin, isToday: isToday)
+            }
+
+            timelineSectionCard(weekday: weekday, nowMin: nowMin, projected: projected)
         }
+    }
+
+    private func timelineSectionCard(weekday: Int, nowMin: Int?, projected: [TimelineSegment]) -> some View {
 
         return VStack(alignment: .leading, spacing: 14) {
             Text("Schedule Projection · \(TimelineMath.weekdayAbbr[weekday])")

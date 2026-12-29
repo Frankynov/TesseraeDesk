@@ -49,6 +49,7 @@ public final class PadAppState {
     public var mcpTokenInput: String = ""
     public var isBootstrapping: Bool = false
     public var isAuthenticated: Bool = false
+    public var hasLiveSession: Bool = false
     public var isDemoMode: Bool = false
     public var hasCachedSnapshot: Bool = false
     public var sessionRevision: Int = 0
@@ -166,7 +167,7 @@ public final class PadAppState {
     }
 
     public var selectedWeekdayIndex: Int {
-        let base = viewPayload?.now.day ?? TimelineMath.currentWeekdayIndex()
+        let base = TimelineMath.currentWeekdayIndex(timeZoneIdentifier: viewPayload?.now.tz)
         return ((base + selectedDayOffset) % 7 + 7) % 7
     }
 
@@ -278,10 +279,11 @@ public final class PadAppState {
                 showToast("Warning: Keychain could not save credentials.", isError: true)
             }
             isAuthenticated = true
+            hasLiveSession = true
             isDemoMode = false
             serverReachable = true
             sessionRevision += 1
-            connectionStatusText = "Connected"
+            connectionStatusText = "Syncing…"
             Task { [weak self] in
                 guard let self else { return }
                 if let ver = await self.client.fetchServerVersion() { self.serverVersion = ver }
@@ -293,6 +295,7 @@ public final class PadAppState {
             Task { [weak self] in await self?.refreshSecondaryTelemetry() }
             if !silent { showToast("Connected to \(normalized)") }
         } catch {
+            hasLiveSession = false
             if case TesseraeError.loginFailed = error {
                 isAuthenticated = false
                 hasCachedSnapshot = false
@@ -332,6 +335,7 @@ public final class PadAppState {
         imageCache.removeAll()
         try? FileManager.default.removeItem(at: Self.thumbCacheDir)
         isAuthenticated = false
+        hasLiveSession = false
         isDemoMode = false
         hasCachedSnapshot = false
         passwordInput = ""
@@ -380,7 +384,12 @@ public final class PadAppState {
 
     public func refreshAll(keepLocalChanges: Bool = true) async {
         if isDemoMode { lastSyncedAt = Date(); return }
-        guard isAuthenticated else { return }
+        guard hasLiveSession else {
+            if !passwordInput.isEmpty && !isBusy {
+                await signInAndLoad(silent: true)
+            }
+            return
+        }
         await refreshViewOnly()
         async let l: Void = refreshLineupsAndDashboards(keepLocalChanges: keepLocalChanges)
         async let s: Void = refreshSecondaryTelemetry()
@@ -388,7 +397,7 @@ public final class PadAppState {
     }
 
     public func refreshSection(_ section: SidebarDestination, force: Bool = false) async {
-        if isDemoMode || !isAuthenticated { return }
+        if isDemoMode || !hasLiveSession { return }
         Task { @MainActor [weak self] in
             guard let self else { return }
             let now = Date()
@@ -417,7 +426,7 @@ public final class PadAppState {
     }
 
     public func refreshViewOnly() async {
-        if isDemoMode || !isAuthenticated || isRefreshingView { return }
+        if isDemoMode || !hasLiveSession || isRefreshingView { return }
         isRefreshingView = true
         defer { isRefreshingView = false }
         do {
@@ -433,16 +442,18 @@ public final class PadAppState {
         } catch let urlErr as URLError where urlErr.code == .cancelled {
             return
         } catch TesseraeError.authRequired {
+            hasLiveSession = false
             isAuthenticated = false
             connectionStatusText = "Session expired"
             stopBackgroundLoops()
         } catch {
-            if !hasCachedSnapshot { lastError = error.localizedDescription }
+            lastError = error.localizedDescription
+            connectionStatusText = hasCachedSnapshot ? "Sync error (cached)" : "Sync error"
         }
     }
 
     public func refreshLineupsAndDashboards(keepLocalChanges: Bool = true) async {
-        if isDemoMode || !isAuthenticated || isRefreshingLineups { return }
+        if isDemoMode || !hasLiveSession || isRefreshingLineups { return }
         isRefreshingLineups = true
         if staging.baseline.isEmpty { isLoadingLineups = true }
         defer {
@@ -477,6 +488,7 @@ public final class PadAppState {
         } catch let urlErr as URLError where urlErr.code == .cancelled {
             return
         } catch TesseraeError.authRequired {
+            hasLiveSession = false
             isAuthenticated = false
             connectionStatusText = "Session expired"
             stopBackgroundLoops()
@@ -486,7 +498,7 @@ public final class PadAppState {
     }
 
     private func refreshSecondaryTelemetry() async {
-        if isDemoMode || !isAuthenticated { return }
+        if isDemoMode || !hasLiveSession { return }
         async let e: Void = refreshHAEntities()
         async let ev: Void = refreshEvents()
         async let fw: Void = refreshFirmwareStatuses()

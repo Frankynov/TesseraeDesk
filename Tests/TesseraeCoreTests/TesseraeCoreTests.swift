@@ -22,6 +22,14 @@ struct TimelineMathTests {
         #expect(ranges[1].start == 0 && ranges[1].end == 360)
     }
 
+    @Test("Computes live wall-clock minute and weekday using server timezone when provided")
+    func liveClockTimezone() {
+        let utcNoon = Date(timeIntervalSince1970: 1_798_545_600) // 2026-12-29 12:00:00 UTC (Tuesday)
+        #expect(TimelineMath.currentMinuteOfDay(date: utcNoon, timeZoneIdentifier: "UTC") == 12 * 60)
+        #expect(TimelineMath.currentMinuteOfDay(date: utcNoon, timeZoneIdentifier: "Europe/Prague") == 13 * 60)
+        #expect(TimelineMath.currentWeekdayIndex(date: utcNoon, timeZoneIdentifier: "UTC") == 1)
+    }
+
     @Test("Detects cross-midnight overlaps between lineups")
     func overlapDetection() {
         let night = EditableLineup(id: "night", name: "Night", deviceIds: ["d1"], whenMode: .between, startTime: "22:00", endTime: "06:00", daysOfWeek: [0, 1])

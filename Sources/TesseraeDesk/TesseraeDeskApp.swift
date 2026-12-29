@@ -16,6 +16,9 @@ struct TesseraeDeskApp: App {
                     NSApp.activate(ignoringOtherApps: true)
                     await appState.bootstrap()
                 }
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                    Task { await appState.handleAppDidBecomeActive() }
+                }
         }
         .windowStyle(.titleBar)
         .windowToolbarStyle(.unified)

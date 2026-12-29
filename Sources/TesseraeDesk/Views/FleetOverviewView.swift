@@ -107,9 +107,17 @@ public struct FleetOverviewView: View {
     // MARK: - Hybrid A + C Fleet Schedule (Step Slices + Exact Next Change + Expandable Rows)
 
     private var fleetScheduleCard: some View {
-        let weekday = appState.selectedWeekdayIndex
+        TimelineView(.everyMinute) { clock in
+            fleetScheduleCardContent(nowDate: clock.date)
+        }
+    }
+
+    private func fleetScheduleCardContent(nowDate: Date) -> some View {
+        let tzId = appState.viewPayload?.now.tz
+        let todayIndex = TimelineMath.currentWeekdayIndex(date: nowDate, timeZoneIdentifier: tzId)
+        let weekday = ((todayIndex + appState.selectedDayOffset) % 7 + 7) % 7
         let isToday = appState.selectedDayOffset == 0
-        let nowMin = isToday ? (appState.viewPayload?.now.minute ?? TimelineMath.currentMinuteOfDay()) : nil
+        let nowMin = isToday ? TimelineMath.currentMinuteOfDay(date: nowDate, timeZoneIdentifier: tzId) : nil
 
         let displayColW: CGFloat = 158
         let nextColW: CGFloat = 178
@@ -158,7 +166,7 @@ public struct FleetOverviewView: View {
                     set: { offset in Task { await appState.selectDayOffset(offset) } }
                 )) {
                     ForEach(0..<7, id: \.self) { offset in
-                        let wd = ((appState.viewPayload?.now.day ?? TimelineMath.currentWeekdayIndex()) + offset) % 7
+                        let wd = (todayIndex + offset) % 7
                         let label = offset == 0 ? "Today" : (offset == 1 ? "Tmrw" : TimelineMath.weekdayAbbr[wd])
                         Text(label).tag(offset)
                     }
